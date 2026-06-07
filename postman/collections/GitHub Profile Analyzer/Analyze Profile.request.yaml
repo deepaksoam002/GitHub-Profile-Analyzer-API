@@ -1,0 +1,78 @@
+$kind: http-request
+name: Analyze Profile
+method: POST
+url: '{{baseUrl}}/api/analyze/{{username}}'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has message field equal to 'Profile analyzed successfully'", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("message");
+        pm.expect(json.message).to.eql("Profile analyzed successfully");
+      });
+
+      pm.test("Response data object exists", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("data");
+        pm.expect(json.data).to.be.an("object");
+      });
+
+      pm.test("data.username equals the username used (octocat)", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.username).to.eql(pm.environment.get("username"));
+      });
+
+      pm.test("data.name is a string", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.name).to.be.a("string");
+      });
+
+      pm.test("data.public_repos is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.public_repos).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("data.followers is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.followers).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("data.following is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.following).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("data.total_stars is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.total_stars).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("data.total_forks is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.total_forks).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("data.account_age_years is a number > 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.account_age_years).to.be.a("number").and.to.be.above(0);
+      });
+
+      pm.test("data.languages is an object", function () {
+        const json = pm.response.json();
+        pm.expect(json.data.languages).to.be.an("object");
+      });
+
+      pm.test("Response time is less than 10000ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(10000);
+      });
+
+      if (pm.response.code === 200) {
+        const json = pm.response.json();
+        pm.environment.set("analyzedUsername", json.data.username);
+      }

@@ -1,0 +1,8 @@
+name: GitHub Profile Analyzer
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: username
+    value: octocat
+  - key: analyzedUsername
+    value: ''

@@ -1,0 +1,42 @@
+$kind: http-request
+name: Get All Profiles
+method: GET
+url: '{{baseUrl}}/api/profiles'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response is an array", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an("array");
+      });
+
+      pm.test("If array is not empty, first item has username field", function () {
+        const json = pm.response.json();
+        if (json.length > 0) {
+          pm.expect(json[0]).to.have.property("username");
+        }
+      });
+
+      pm.test("If array is not empty, first item has analyzed_at field", function () {
+        const json = pm.response.json();
+        if (json.length > 0) {
+          pm.expect(json[0]).to.have.property("analyzed_at");
+        }
+      });
+
+      pm.test("If array is not empty, first item has public_repos as a number", function () {
+        const json = pm.response.json();
+        if (json.length > 0) {
+          pm.expect(json[0].public_repos).to.be.a("number");
+        }
+      });
+
+      pm.test("Response time is less than 3000ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });

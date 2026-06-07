@@ -1,0 +1,53 @@
+$kind: http-request
+name: Get Profile by Username
+method: GET
+url: '{{baseUrl}}/api/profiles/{{username}}'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has username field equal to octocat", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("username");
+        pm.expect(json.username).to.eql("octocat");
+      });
+
+      pm.test("Response has languages array", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("languages");
+        pm.expect(json.languages).to.be.an("array");
+      });
+
+      pm.test("languages array items have language and repo_count fields", function () {
+        const json = pm.response.json();
+        if (json.languages && json.languages.length > 0) {
+          json.languages.forEach(function (item) {
+            pm.expect(item).to.have.property("language");
+            pm.expect(item).to.have.property("repo_count");
+          });
+        }
+      });
+
+      pm.test("public_repos is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.public_repos).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("followers is a number >= 0", function () {
+        const json = pm.response.json();
+        pm.expect(json.followers).to.be.a("number").and.to.be.at.least(0);
+      });
+
+      pm.test("analyzed_at is present", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("analyzed_at");
+      });
+
+      pm.test("Response time is less than 3000ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });

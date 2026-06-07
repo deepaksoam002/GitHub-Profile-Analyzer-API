@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Get Profile - Not Found'
+method: GET
+url: '{{baseUrl}}/api/profiles/this-user-definitely-does-not-exist-xyz-12345'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+
+      pm.test("Response has error field equal to 'Profile not found in database'", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("error");
+        pm.expect(json.error).to.eql("Profile not found in database");
+      });

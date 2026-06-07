@@ -1,0 +1,18 @@
+$kind: http-request
+name: 'Analyze Profile - Invalid User'
+method: POST
+url: '{{baseUrl}}/api/analyze/this-user-definitely-does-not-exist-xyz-12345'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+
+      pm.test("Response has error field or message indicating user not found", function () {
+        const json = pm.response.json();
+        const hasError = json.hasOwnProperty("error") || json.hasOwnProperty("message");
+        pm.expect(hasError).to.be.true;
+      });
